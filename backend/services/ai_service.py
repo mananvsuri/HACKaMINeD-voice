@@ -3,11 +3,34 @@ from groq import Groq
 from dotenv import load_dotenv
 
 load_dotenv()
-# Needs GROQ_API_KEY in environment
-client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+
+_client = None
+
+
+def get_client() -> Groq:
+    """Build the Groq client on first use.
+
+    Constructing it at import time would crash the whole app on boot when
+    GROQ_API_KEY is missing, taking the dashboard down with it. Deferring the
+    check keeps the non-AI endpoints working and surfaces a clear 503 instead.
+    """
+    global _client
+    if _client is None:
+        api_key = os.environ.get("GROQ_API_KEY")
+        if not api_key:
+            from fastapi import HTTPException
+
+            raise HTTPException(
+                status_code=503,
+                detail="GROQ_API_KEY is not configured on the server, so AI features are unavailable.",
+            )
+        _client = Groq(api_key=api_key)
+    return _client
+
 
 def transcribe_audio(file_path: str) -> str:
     """Uses Groq's whisper model to transcribe multilingual audio (Hinglish/Hindi/English)"""
+    client = get_client()
     with open(file_path, "rb") as f:
         transcription = client.audio.transcriptions.create(
             file=f,
@@ -48,7 +71,7 @@ def parse_order_intent(transcript: str, menu_context: str, current_cart: str = "
     Return ONLY valid, raw JSON. Do not include markdown blocks, explanation or additional text.
     """
     
-    response = client.chat.completions.create(
+    response = get_client().chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[
             {"role": "system", "content": system_prompt},
@@ -103,7 +126,7 @@ def process_conversation_turn(transcript: str, chat_history: list, menu_context:
     print("Messages:", messages)
     print("---------------------------------------")
     
-    response = client.chat.completions.create(
+    response = get_client().chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=messages,
         temperature=0.1

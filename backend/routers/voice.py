@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, UploadFile, File, Form
+from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from sqlalchemy.orm import Session
 import os
 import uuid
@@ -50,10 +50,13 @@ async def process_voice_order(audio: UploadFile = File(...), current_cart: str =
         
         return ParsedVoiceOrder(**parsed_data)
         
+    except HTTPException:
+        # Preserve deliberate error codes (e.g. 503 when GROQ_API_KEY is unset)
+        # instead of flattening everything into a 500.
+        raise
     except Exception as e:
         import traceback
         traceback.print_exc()
-        from fastapi import HTTPException
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         if os.path.exists(temp_path):
@@ -104,10 +107,13 @@ async def process_conversation(audio: UploadFile = File(...), chat_history: str 
         
         return parsed_data
         
+    except HTTPException:
+        # Preserve deliberate error codes (e.g. 503 when GROQ_API_KEY is unset)
+        # instead of flattening everything into a 500.
+        raise
     except Exception as e:
         import traceback
         traceback.print_exc()
-        from fastapi import HTTPException
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         if os.path.exists(temp_path):
@@ -144,10 +150,13 @@ async def process_text_order(payload: dict, db: Session = Depends(get_db)):
         parsed_data["estimated_total"] = estimated_total
         
         return ParsedVoiceOrder(**parsed_data)
+    except HTTPException:
+        # Preserve deliberate error codes (e.g. 503 when GROQ_API_KEY is unset)
+        # instead of flattening everything into a 500.
+        raise
     except Exception as e:
         import traceback
         traceback.print_exc()
-        from fastapi import HTTPException
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/confirm", response_model=OrderSchema)
@@ -183,8 +192,11 @@ def confirm_order(payload: ParsedVoiceOrder, db: Session = Depends(get_db)):
         db.commit()
         db.refresh(db_order)
         return db_order
+    except HTTPException:
+        # Preserve deliberate error codes (e.g. 503 when GROQ_API_KEY is unset)
+        # instead of flattening everything into a 500.
+        raise
     except Exception as e:
         import traceback
         traceback.print_exc()
-        from fastapi import HTTPException
         raise HTTPException(status_code=500, detail=str(e))

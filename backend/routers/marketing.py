@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from groq import Groq
-import os
+
+from services.ai_service import get_client
 
 router = APIRouter(prefix="/api/marketing", tags=["Marketing"])
 
@@ -16,7 +16,7 @@ class PromoResponse(BaseModel):
 @router.post("/generate", response_model=PromoResponse)
 def generate_campaign(request: PromoRequest):
     """Generates an AI promotional SMS/WhatsApp campaign for underperforming items."""
-    client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+    client = get_client()
     
     prompt = (
         f"You are an expert restaurant marketing manager for a popular North Indian restaurant called SpicePilot. "

@@ -1,9 +1,14 @@
 node_modules/
 venv/
+.venv/
 __pycache__/
 *.db
 backend/.env
 .env
+.env.local
+!.env.example
 .DS_Store
 dist/
+backend/static/
 *.webm
+*.log

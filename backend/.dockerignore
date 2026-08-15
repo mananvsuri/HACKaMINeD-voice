@@ -1,0 +1,14 @@
+# Needed in addition to the root .dockerignore: Docker only reads the ignore
+# file from the build context directory, and this image is built with the
+# backend/ folder as its context.
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+.env
+*.db
+static
+test_api.py
+test_api_urllib.py
+test_groq.py

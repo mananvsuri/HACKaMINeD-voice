@@ -1,0 +1,28 @@
+# Render Blueprint: single web service that serves both the React UI and the
+# FastAPI backend from one origin, built from the Dockerfile in the repo root.
+#
+# Deploy: Render Dashboard -> New -> Blueprint -> pick this repo.
+# You will be prompted for GROQ_API_KEY because it is marked sync: false.
+#
+# For a split CDN-frontend + API deploy instead, see DEPLOY.md.
+services:
+  - type: web
+    name: hackamined
+    runtime: docker
+    plan: free
+    # Closest region to India; change to oregon/frankfurt/ohio/virginia as needed.
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Set in the Render dashboard, never committed.
+      - key: GROQ_API_KEY
+        sync: false
+      # UI and API share an origin here, so CORS is not actually needed.
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      # Reseeds demo data on boot because the free tier has an ephemeral disk.
+      - key: AUTO_SEED
+        value: "true"
