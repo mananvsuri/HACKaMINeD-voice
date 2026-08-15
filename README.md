@@ -30,7 +30,7 @@ HACKaMINeD is a Point-of-Sale (POS) tool and revenue dashboard created for the P
 ### Tech Stack
 - Frontend: React, Vite, Recharts
 - Backend: FastAPI, SQLAlchemy, SQLite
-- AI: Groq Cloud, Whisper-Large-v3, LLaMA 3.3 70B
+- AI: Groq Cloud, Whisper-Large-v3, GPT-OSS 120B (override with `GROQ_MODEL`)
 
 ---
 

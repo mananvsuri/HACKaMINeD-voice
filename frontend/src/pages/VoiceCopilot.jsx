@@ -56,8 +56,8 @@ export default function VoiceCopilot() {
             const response = await submitAudioOrder(blob, orderState?.items || []);
             setOrderState(response);
         } catch (err) {
-            console.error("Failed to process order", err);
-            alert("Error processing voice order. Please try again.");
+            console.error("Failed to process order", err.response?.data || err);
+            alert(`Could not process that order: ${err.response?.data?.detail || err.message}`);
         } finally {
             setProcessing(false);
         }
@@ -93,8 +93,8 @@ export default function VoiceCopilot() {
             setFinalReceipt(receipt);
             setOrderState(null); // clear cart
         } catch (err) {
-            console.error(err);
-            alert("Failed to confirm order with backend.");
+            console.error(err.response?.data || err);
+            alert(`Could not save the order: ${err.response?.data?.detail || err.message}`);
         } finally {
             setProcessing(false);
         }

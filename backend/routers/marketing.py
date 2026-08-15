@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from services.ai_service import get_client
+from services.ai_service import GROQ_MODEL, get_client
 
 router = APIRouter(prefix="/api/marketing", tags=["Marketing"])
 
@@ -28,10 +28,10 @@ def generate_campaign(request: PromoRequest):
     )
     
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model=GROQ_MODEL,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.7,
-        max_tokens=150
+        max_tokens=512,
     )
     
     generated_text = response.choices[0].message.content.strip().strip('"').strip("'")

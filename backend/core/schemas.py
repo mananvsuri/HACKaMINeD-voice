@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from typing import List, Optional
 from datetime import datetime
 
@@ -37,6 +37,25 @@ class OrderItemBase(BaseModel):
     modifiers: Optional[str] = None
     name: Optional[str] = None
 
+    # These items originate from a language model and round-trip through the
+    # browser before hitting /confirm, so accept the loose shapes it produces
+    # rather than rejecting the whole order with a 422.
+    @field_validator("modifiers", mode="before")
+    @classmethod
+    def _coerce_modifiers(cls, value):
+        if isinstance(value, (list, tuple)):
+            return ", ".join(str(v) for v in value if v) or None
+        if value is not None and not isinstance(value, str):
+            return str(value)
+        return value
+
+    @field_validator("quantity", mode="before")
+    @classmethod
+    def _coerce_quantity(cls, value):
+        if value is None or value == "":
+            return 1
+        return value
+
 class OrderItemCreate(OrderItemBase):
     pass
 
@@ -60,9 +79,11 @@ class Order(OrderBase):
 
 # For AI Intent Return
 class ParsedVoiceOrder(BaseModel):
-    intent: str
-    items: List[OrderItemBase]
-    order_summary_text: str
+    # Defaults rather than required fields: /confirm receives this payload back
+    # from the browser, and a missing summary shouldn't fail a real order.
+    intent: str = "ORDER"
+    items: List[OrderItemBase] = []
+    order_summary_text: str = ""
     estimated_total: float = 0.0
 
 class ConversationMessage(BaseModel):
@@ -75,6 +96,8 @@ class ConversationRequest(BaseModel):
     
 class ConversationalVoiceOrder(BaseModel):
     ai_spoken_response: str
-    intent: str
-    items: List[OrderItemBase]
+    intent: str = "ORDER"
+    items: List[OrderItemBase] = []
     estimated_total: float = 0.0
+    # Echoed back so the call UI can show what the customer said.
+    user_transcript: str = ""

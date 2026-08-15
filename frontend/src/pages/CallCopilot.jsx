@@ -192,8 +192,11 @@ export default function CallCopilot() {
             speakText(response.ai_spoken_response);
 
         } catch (err) {
-            console.error("Failed to process conversation part", err);
-            alert("Error processing your voice. Please try again.");
+            console.error("Failed to process conversation part", err.response?.data || err);
+            const reason = err.response?.data?.detail || err.message;
+            // Surface the reason in the transcript rather than a modal, so a
+            // blocking alert doesn't interrupt an in-progress call.
+            setChatHistory(prev => [...prev, { role: 'ai', content: `[error] ${reason}` }]);
         } finally {
             setProcessing(false);
         }
@@ -225,8 +228,8 @@ export default function CallCopilot() {
             currentCartRef.current = { items: [], estimated_total: 0.0 };
             chatHistoryRef.current = [];
         } catch (err) {
-            console.error(err);
-            alert("Failed to confirm order with backend.");
+            console.error(err.response?.data || err);
+            alert(`Could not save the order: ${err.response?.data?.detail || err.message}`);
         } finally {
             setProcessing(false);
         }

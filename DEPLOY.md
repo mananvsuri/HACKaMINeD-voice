@@ -134,7 +134,9 @@ until you trigger a fresh build.
 
 | Variable | Where | Required | Purpose |
 |---|---|---|---|
-| `GROQ_API_KEY` | backend | for AI features | Whisper transcription and LLaMA 3.3 calls |
+| `GROQ_API_KEY` | backend | for AI features | Whisper transcription and chat model calls |
+| `GROQ_MODEL` | backend | no | Chat model. Defaults to `openai/gpt-oss-120b` |
+| `GROQ_TRANSCRIBE_MODEL` | backend | no | Defaults to `whisper-large-v3` |
 | `VITE_API_URL` | frontend build | Option B only | API base URL, must include `/api` |
 | `ALLOWED_ORIGINS` | backend | Option B only | Comma-separated CORS origins. Default `*` |
 | `DATABASE_URL` | backend | no | Postgres URL. Defaults to SQLite |
